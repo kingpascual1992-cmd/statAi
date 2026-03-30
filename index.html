@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedRoute AI — Smart Healthcare Access</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --b9:#0B1D3A;--b8:#122B50;--b7:#1B3A5C;--b6:#1E5096;--b5:#2E6EA6;--b4:#4A90C4;
+  --b3:#7BB3DA;--b2:#B8D8F0;--b1:#E3F0FA;--b0:#F0F7FC;
+  --teal:#0EA5A0;--green:#10B981;--orange:#F59E0B;--red:#EF4444;
+  --g0:#F9FAFB;--g1:#F3F4F6;--g2:#E5E7EB;--g3:#D1D5DB;--g4:#9CA3AF;--g5:#6B7280;
+  --g6:#4B5563;--g7:#374151;--g8:#1F2937;--g9:#111827;
+  --fd:'Plus Jakarta Sans',system-ui,sans-serif;--fb:'DM Sans',system-ui,sans-serif;
+  --r:12px;--rl:16px;--rx:20px;
+}
+body{font-family:var(--fb);background:var(--g0);color:var(--g8);min-height:100vh}
+h1,h2,h3,h4,h5{font-family:var(--fd)}
+.fi{animation:fi .4s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes typeChar{from{opacity:0}to{opacity:1}}
+.td{animation:pulse 1.2s infinite;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--b4);margin:0 3px}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--g3);border-radius:3px}
+button{cursor:pointer;transition:all .2s}button:hover{filter:brightness(1.05)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ============================================================
+// SCRIPTED CONVERSATIONS — No API needed
+// ============================================================
+const CASES = [
+  {
+    id:'msk', icon:'🦴', title:'Knee / Back Pain After a Fall',
+    sub:'Conservative multimodal pain management pathway', cat:'Physician — MSK',
+    color:'#1E5096', grad:'linear-gradient(135deg,#1E5096,#2E6EA6)',
+    convo: [
+      {r:'ai',t:"Hi there — I'm the MedRoute AI intake assistant. I'm here to gather some information about what's going on so we can get you to the right care as efficiently as possible. Can you tell me what happened?"},
+      {r:'user',opts:["I fell off a ladder yesterday and now my lower back and right knee are killing me","I slipped on ice and landed hard on my back — it's been hurting for 2 days","I took a fall while hiking and my knee is swollen and my back is stiff"]},
+      {r:'ai',t:"I'm sorry to hear that — falls like that can really jar the body. Let me ask a few focused questions to make sure we understand the full picture. On a scale of 0 to 10, with 10 being the worst pain imaginable, where would you rate the pain in your back right now? And your knee?"},
+      {r:'user',opts:["Back is about a 6, knee is maybe a 4-5. The back is worse.","Both are around a 7. It's hard to get comfortable.","Knee is an 8 when I bend it, back is a 5 at rest but worse when I move."]},
+      {r:'ai',t:"Got it. That's helpful. Now an important safety question — are you experiencing any numbness, tingling, or weakness in your legs? Any changes in bowel or bladder function since the fall? These would be red flags I need to check for."},
+      {r:'user',opts:["No, nothing like that. Just the pain and stiffness.","No numbness or tingling. I can walk, it just hurts.","No, just pain. I can feel everything fine, no weakness."]},
+      {r:'ai',t:"Good — that's reassuring. No neurological red flags. Can you describe the quality of the pain? Is it more of a sharp, stabbing pain? A dull ache? Burning? And does anything make it better or worse — like certain positions, ice, or any over-the-counter medications you've tried?"},
+      {r:'user',opts:["Dull ache in the back, sharper in the knee when I bend it. Ibuprofen helps a little. Ice helped the knee.","It's a constant ache. I took some Tylenol but it barely touched it. Lying flat helps the back.","Stiff and achy. I've been using ice and it helps temporarily. Haven't tried any meds yet."]},
+      {r:'ai',t:"Thank you for all of that detail. One last question — have you ever injured your back or knee before? Any prior surgeries, MRIs, or physical therapy for either area?"},
+      {r:'user',opts:["No, first time injuring either one.","I had some back pain a few years ago that went away on its own, but nothing this bad.","I had a knee scope about 10 years ago on the same knee, and occasional back pain."]},
+      {r:'ai',t:"Perfect — I have a clear picture now. Here's my summary:\n\n📋 **Triage Summary**\n• Mechanism: Fall with impact to lower back and right knee\n• Pain: Moderate-severe (5-8/10), aching/sharp quality\n• Red flags: NONE — no numbness, tingling, weakness, or bowel/bladder changes\n• Current management: Partial relief with OTC measures\n• Prior history: Noted\n\nBased on what you've described, this does not appear to be an emergency, but you'd benefit from a proper examination. I'm going to connect you with a generalist physician who will review this summary, examine you, and determine the best treatment plan.\n\nReady to proceed?"},
+    ],
+    steps:['AI Triage','Generalist Physician Exam','AI Routing','Specialist Match'],
+    step2: {title:'Physician Review of AI Triage Summary', subtitle:'Step 2 — Generalist Physician Exam',
+      desc:'The generalist physician reviews the AI-collected history and conducts a focused musculoskeletal examination — range of motion, neurological screen, palpation. The physician confirms: no fracture signs, no neurological deficits, no red flags. Clinical impression added to the care packet.',
+      actions:['Reviews AI triage summary and patient symptom history','Conducts focused musculoskeletal examination','Rules out fracture and neurological deficit','Confirms conservative management is appropriate','Approves routing to PM&R + Physical Therapy'],
+      btnText:'Generalist Approves → Proceed to AI Routing'},
+    routing: {
+      specialist:'Physical Medicine & Rehabilitation (PM&R)',
+      secondary:['Physical Therapy — McKenzie Method + Core Stabilization','Pain Management — If PT plateau after 6 weeks'],
+      rationale:'No neurological red flags. Mechanism and symptom pattern consistent with acute musculoskeletal strain. Evidence supports conservative multimodal approach as first-line: structured PT program + pharmacologic pain management (NSAIDs, muscle relaxants short-term) + activity modification. Imaging not indicated acutely absent red flags.',
+      urgency:'Routine (5-7 days)', urgColor:'#10B981', urgBg:'#ECFDF5',
+      prep:'X-ray of affected area if not already done. No MRI needed at this stage. Bring list of current medications.'
+    }
+  },
+  {
+    id:'derm', icon:'🔬', title:'Suspicious Skin Mole',
+    sub:'Dermatology pathway — rule out malignancy', cat:'Physician — Dermatology / Oncology',
+    color:'#B45309', grad:'linear-gradient(135deg,#B45309,#D97706)',
+    convo: [
+      {r:'ai',t:"Hello — I'm the MedRoute AI intake assistant. I understand you have a skin concern you'd like evaluated. Can you describe what you're seeing?"},
+      {r:'user',opts:["I have a mole on my upper back that's been changing over the past few months","There's a dark spot on my arm that looks different from my other moles","I noticed a mole on my shoulder that's gotten bigger and darker recently"]},
+      {r:'ai',t:"Thank you for bringing this up — changes in moles are always worth getting checked. Let me ask some specific questions. How long have you had this mole? And when did you first notice it changing?"},
+      {r:'user',opts:["I've had it for years but it started looking different about 3 months ago","It's relatively new — maybe appeared 6 months ago and has been growing","My wife noticed it changed about 2 months ago. I hadn't been paying attention."]},
+      {r:'ai',t:"Important to track. Now I'd like to go through a few characteristics. First — is the mole one uniform color, or does it have multiple colors or shades? For example, some moles have brown mixed with black, red, or blue areas."},
+      {r:'user',opts:["It's got different shades — dark brown in the center with lighter and darker areas around it","It used to be all one brown color but now has a black area on one side","It's mostly dark brown but I think there might be some reddish color at the edge"]},
+      {r:'ai',t:"Multiple colors is something we want a dermatologist to evaluate. Two more questions: Are the borders of the mole smooth and round, or irregular and jagged? And roughly how big is it — smaller or larger than a pencil eraser (about 6mm)?"},
+      {r:'user',opts:["The borders are uneven — kind of scalloped looking. It's about the size of a dime, so bigger than a pencil eraser.","It's irregularly shaped, not round. Probably about 8-9mm.","The edges look blurry or ragged. It's grown to maybe 7-8mm."]},
+      {r:'ai',t:"I appreciate you describing that carefully. One more important question — does anyone in your family have a history of skin cancer or melanoma? And would you describe yourself as someone who's had significant sun exposure or sunburns over the years?"},
+      {r:'user',opts:["My dad had melanoma removed from his back about 5 years ago. And yes, I got a lot of sunburns as a kid.","No family history that I know of, but I worked outdoors for 20 years.","My aunt had skin cancer. I'm fair-skinned and burn easily."]},
+      {r:'ai',t:"Thank you for being thorough — this is exactly the information the dermatologist will need. Here's my summary:\n\n📋 **Triage Summary**\n• Lesion: Changing mole with multiple concerning features\n• ABCDE screening:\n  — **A**symmetry: Irregularly shaped ⚠️\n  — **B**order: Irregular/ragged edges ⚠️\n  — **C**olor: Multiple shades/colors ⚠️\n  — **D**iameter: >6mm ⚠️\n  — **E**volving: Changed over recent months ⚠️\n• Family history: Relevant risk factors present\n• Sun exposure: Significant history\n\n⚠️ **Multiple warning features identified.** This should be evaluated urgently by a dermatologist. I'm flagging this for expedited routing — not a routine appointment.\n\nReady to proceed to physician review?"},
+    ],
+    steps:['AI Triage','Generalist Visual Assessment','AI Routing (URGENT)','Specialist Match'],
+    step2: {title:'Physician Review — Urgent Pathway Flagged', subtitle:'Step 2 — Generalist Visual Assessment',
+      desc:'The generalist physician reviews the AI screening results showing 5/5 ABCDE warning criteria. Performs visual assessment of the lesion (dermatoscopy if in-person). Confirms the concerning features align with the AI screening. This is flagged for URGENT dermatology referral — not a routine skin check appointment.',
+      actions:['Reviews AI ABCDE screening results (5/5 warning criteria)','Performs visual assessment of the lesion','Confirms concerning features warrant urgent referral','Flags for urgent dermatology biopsy track (NOT routine)','Approves expedited routing'],
+      btnText:'Physician Confirms URGENT → Proceed to AI Routing'},
+    routing: {
+      specialist:'Dermatology — Urgent Biopsy Track',
+      secondary:['Dermatopathology (biopsy tissue analysis)','Surgical Oncology / Mohs Surgery (if malignancy confirmed)'],
+      rationale:'5/5 ABCDE warning criteria flagged. Family history of melanoma increases pre-test probability significantly. This presentation warrants urgent excisional biopsy with dermatopathology review — not a routine dermatology consult. Routing to biopsy-capable dermatologist, not cosmetic or general derm.',
+      urgency:'URGENT — Within 1-2 weeks', urgColor:'#EF4444', urgBg:'#FEF2F2',
+      prep:'Dermoscopic photography will be done at visit. No labs needed. Bring any prior dermatology records. Mark the mole location if difficult to find (circle with pen).'
+    }
+  },
+  {
+    id:'concussion', icon:'🧠', title:'Post-Concussion — Vestibular Rehab',
+    sub:'PCP-coordinated concussion therapy referral', cat:'Physician + PT — Neurology',
+    color:'#7C3AED', grad:'linear-gradient(135deg,#7C3AED,#8B5CF6)',
+    convo: [
+      {r:'ai',t:"Hi — I'm the MedRoute AI intake assistant. I understand you're experiencing symptoms after a concussion and your PCP is looking to get you connected with the right specialist. Can you start by telling me what happened and when?"},
+      {r:'user',opts:["I hit my head in a car accident about 3 weeks ago. My PCP said I have a concussion and the dizziness isn't getting better.","I got a concussion playing soccer about a month ago. My doctor is concerned because I'm still having symptoms.","I fell and hit my head 2 weeks ago. My PCP diagnosed a concussion and I'm still really dizzy."]},
+      {r:'ai',t:"I'm sorry you're dealing with this — lingering concussion symptoms are frustrating. Let me ask specifically about your dizziness: does the room spin, or do you feel more off-balance and unsteady? Does it get worse with specific movements — like turning your head, looking up, or being in busy visual environments like grocery stores?"},
+      {r:'user',opts:["It's more like the room is moving, especially when I turn my head quickly. Grocery stores are awful — too much visual stimulation.","I feel unsteady, like I'm on a boat. Quick head turns make it worse, and scrolling on my phone triggers it.","Both — sometimes the room spins, sometimes I just feel off-balance. Bending down and standing up is the worst."]},
+      {r:'ai',t:"Those are classic vestibular symptoms — very common after concussion and very treatable with the right therapy. Are you also experiencing any of these: headaches, difficulty concentrating or brain fog, light sensitivity, or trouble with sleep?"},
+      {r:'user',opts:["Yes to all of those honestly. Headaches every day, can't focus at work, light bothers me, and I can't sleep well.","Headaches and brain fog for sure. I'm sleeping too much but still exhausted.","The headaches come and go. The brain fog is the worst part — I can't concentrate on anything."]},
+      {r:'ai',t:"Understood — that's a common cluster of post-concussion symptoms. Have you had any prior concussions before this one? And have you been able to return to work or school, or are you still out?"},
+      {r:'user',opts:["This is my second concussion. I had one in college 10 years ago. I'm working but struggling badly.","First concussion ever. I've been out of work for a week.","Third concussion actually. I'm on modified duties at work but it's hard."]},
+      {r:'ai',t:"That's all very helpful. And just to confirm — has your PCP ordered any imaging like a CT scan or MRI? And what treatment have you tried so far — any medications, rest protocols, or other therapy?"},
+      {r:'user',opts:["CT was normal in the ER. PCP said to rest but the dizziness isn't improving with rest alone.","MRI was clear. I've been resting and taking Tylenol for headaches. PCP wants me in therapy.","CT was fine. Been trying to rest but I'm going stir crazy and the symptoms persist."]},
+      {r:'ai',t:"Clear picture. Here's my summary:\n\n📋 **Triage Summary**\n• Injury: Concussion, ~2-4 weeks ago\n• Imaging: Normal (CT/MRI clear — no structural injury)\n• **Vestibular symptoms** (primary concern):\n  — Dizziness / room spinning with head movement ⚠️\n  — Balance dysfunction ⚠️\n  — Motion sensitivity / visual environment triggers ⚠️\n• Associated symptoms: Headaches, brain fog, fatigue, sleep disruption\n• Prior concussion history: Noted\n• Current status: Symptoms persisting beyond expected timeline\n• PCP: Actively involved, seeking specialist referral\n\nThe vestibular symptoms are the key driver here — these respond very well to specialized vestibular rehabilitation. Ready to proceed?"},
+    ],
+    steps:['AI Triage','PCP Reviews & Approves','AI Routing','Specialist Match'],
+    step2: {title:'PCP Reviews AI Summary & Approves Referral', subtitle:'Step 2 — PCP Review (Not a New Generalist)',
+      desc:'This is a joint referral — the patient\'s PCP is already involved. The PCP reviews the AI intake summary, confirms the concussion diagnosis is established, imaging is normal (no structural injury), and symptoms are persisting beyond the expected 2-week window. PCP approves specialist referral and stays in the loop throughout treatment.',
+      actions:['PCP reviews AI-collected vestibular symptom intake','Confirms concussion diagnosis and normal imaging','Notes symptoms persisting beyond expected timeline','Approves specialist referral to vestibular rehab','PCP remains in the loop throughout treatment'],
+      btnText:'PCP Approves Referral → Proceed to AI Routing'},
+    routing: {
+      specialist:'Vestibular Rehabilitation Specialist (Physical Therapist)',
+      secondary:['Sports Medicine / Concussion Clinic (for comprehensive management)','Neuro-Ophthalmology (if visual symptoms persist after vestibular PT)'],
+      rationale:'Persistent post-concussion vestibular symptoms (dizziness, balance deficits, motion sensitivity) beyond 2 weeks strongly indicate vestibular rehabilitation therapy. Evidence supports vestibular PT as first-line treatment for post-concussion vestibular dysfunction — superior to rest alone. PCP coordination maintained throughout. Not routing to general neurology — vestibular-trained PT is the evidence-based pathway.',
+      urgency:'Priority (within 1-2 weeks)', urgColor:'#F59E0B', urgBg:'#FFFBEB',
+      prep:'Bring PCP notes and imaging reports. VOMS (Vestibular/Ocular Motor Screening) will be performed at first PT visit. Avoid caffeine morning of appointment.'
+    }
+  },
+  {
+    id:'fmla', icon:'📋', title:'FMLA / Disability Paperwork',
+    sub:'Administrative-clinical hybrid workflow', cat:'Admin + Physician',
+    color:'#059669', grad:'linear-gradient(135deg,#059669,#10B981)',
+    convo: [
+      {r:'ai',t:"Hello — I'm the MedRoute AI intake assistant. I understand you need help with medical leave or disability paperwork. This is something we help people navigate every day — let's get you to the right place. First, what type of paperwork do you need: FMLA, short-term disability, long-term disability, or ADA workplace accommodation?"},
+      {r:'user',opts:["I need FMLA paperwork filled out. I'm having back surgery and will need 6-8 weeks off.","My doctor wants me to take short-term disability for severe depression. I need help with the forms.","I need intermittent FMLA for chronic migraines — I miss about 2-3 days a month."]},
+      {r:'ai',t:"Understood. And do you already have a physician who is treating you for this condition — someone who knows your medical history and can certify the paperwork? Or do you need to establish care with someone who can?"},
+      {r:'user',opts:["Yes, my surgeon is handling my case but their office said they don't fill out FMLA forms.","My psychiatrist prescribed my meds but I'm not sure they'll do the disability paperwork.","My PCP knows about my migraines but I've never formally asked about FMLA before."]},
+      {r:'ai',t:"That's a common situation — some providers are overwhelmed with paperwork requests. We can help route you to someone who will complete it efficiently. When is your deadline? Does your employer have a specific form they need completed, or is it the standard DOL form?"},
+      {r:'user',opts:["HR said I need it submitted within 15 days. They gave me the standard DOL form.","My employer uses their own form plus the DOL form. Deadline is end of next week.","I'm not sure — I just know my HR department is asking for medical certification."]},
+      {r:'ai',t:"Good — having a deadline helps us prioritize. One more thing: are you currently still working, already on leave, or about to start leave? And is this continuous leave or intermittent?"},
+      {r:'user',opts:["Still working but my surgery is scheduled for 3 weeks from now. Continuous leave.","I've already called out sick for a week. I need this processed ASAP.","Still working but I need intermittent leave approved for flare-up days."]},
+      {r:'ai',t:"Got it. Here's my summary:\n\n📋 **Triage Summary**\n• Type: FMLA / Disability certification\n• Condition: Documented medical condition with treating provider\n• Timeline: Deadline-driven — employer paperwork required\n• Leave type: Noted (continuous vs. intermittent)\n• Current provider: Has treating physician but needs paperwork completion assistance\n\nI'll connect you with a physician who specializes in completing medical leave documentation efficiently. They'll review your medical records, confirm the clinical details, and complete the certification forms. Ready to proceed?"},
+    ],
+    steps:['AI Intake','Records Review','AI Routing','Provider Match'],
+    step2: {title:'No Physical Exam Needed — Administrative Workflow', subtitle:'Step 2 — Records Review Only',
+      desc:'This is NOT a clinical triage — the patient already has a diagnosis and a treating surgeon. No physical exam is required. The platform\'s role is to connect the patient with a physician who will review existing medical records and complete the FMLA/disability certification forms efficiently. The AI has already collected all the administrative details needed.',
+      actions:['Patient already has established diagnosis and treating provider','No physical examination is needed at this step','AI has collected: leave type, condition, deadline, forms required','Platform routes to certifying physician (existing treater or Occ Med)','Physician will review records and complete paperwork'],
+      btnText:'Proceed to Provider Matching →'},
+    routing: {
+      specialist:'Occupational Medicine / Treating Physician',
+      secondary:['HR Benefits Coordinator (employer side — for form questions)','Disability Case Manager (if transitioning to long-term disability)'],
+      rationale:'FMLA certification (DOL Form WH-380-E for employee, WH-380-F for family member) requires a healthcare provider who can attest to the serious health condition, anticipated duration, and functional limitations. Routing to existing treating physician when possible; occupational medicine as alternative when treating provider is unavailable or unwilling to complete forms.',
+      urgency:'Time-sensitive (employer deadline)', urgColor:'#F59E0B', urgBg:'#FFFBEB',
+      prep:'Bring: employer FMLA forms (DOL WH-380-E or WH-380-F), recent medical records/visit notes, surgery scheduling letter (if applicable), list of job duties and physical requirements.'
+    }
+  },
+  {
+    id:'sap', icon:'🏢', title:'Substance Abuse Professional (SAP) Eval',
+    sub:'Employer-initiated DOT compliance workflow', cat:'Employer → Clinical',
+    color:'#DC2626', grad:'linear-gradient(135deg,#DC2626,#EF4444)',
+    convo: [
+      {r:'ai',t:"Hello — I'm the MedRoute AI intake assistant. I understand you're an employer who needs to connect an employee with a DOT-qualified Substance Abuse Professional. I'll gather the details needed to match you with the right SAP. First, what's your company name and your role?"},
+      {r:'user',opts:["ABC Trucking — I'm the safety director. We have a driver who tested positive.","Metro Transit Authority — I'm in HR. An operator failed a random drug test.","Regional Airlines — I'm the compliance officer. We have a post-accident positive test."]},
+      {r:'ai',t:"Understood. Which DOT agency regulates this position — FMCSA (trucking), FTA (transit), FAA (aviation), FRA (rail), PHMSA (pipeline), or USCG (maritime)?"},
+      {r:'user',opts:["FMCSA — he's a CDL holder.","FTA — public transit operator.","FAA — this is a safety-sensitive aviation position."]},
+      {r:'ai',t:"Got it. And what triggered this: was it a positive drug test, a positive alcohol test (BAC 0.04+), a refusal to test, or something else? Do you know which substance was involved?"},
+      {r:'user',opts:["Positive drug test — came back positive for marijuana on a random screen.","Positive drug test — cocaine was found on a pre-employment screen.","Positive for opiates on a post-accident test. Employee says it's a prescription."]},
+      {r:'ai',t:"Thank you. Is the employee currently removed from safety-sensitive duties? And where is the employee located — the SAP needs to be accessible to them."},
+      {r:'user',opts:["Yes, immediately removed per our policy. Employee is in the Houston, TX area.","Yes, off duty pending resolution. Employee is in Chicago, IL.","Yes, grounded as of the test result. Employee is based in Atlanta, GA."]},
+      {r:'ai',t:"One last question: is this a first offense, or has this employee had a prior DOT violation? And does your company have an existing EAP (Employee Assistance Program) or a preferred SAP provider?"},
+      {r:'user',opts:["First offense. No preferred SAP — that's why we're here. We need someone ASAP.","First offense. We have an EAP but they don't have a DOT-qualified SAP on staff.","Second offense actually. We used a SAP last time but they've retired. Need a new one."]},
+      {r:'ai',t:"Clear. Here's my summary:\n\n📋 **Intake Summary**\n• Employer: Noted (DOT-regulated entity)\n• DOT Agency: Noted\n• Trigger: Positive drug test — substance identified\n• Employee status: Removed from safety-sensitive duties ✓\n• Employee location: Noted\n• Offense: Noted (first vs. repeat)\n• Need: DOT-qualified SAP for initial evaluation per 49 CFR Part 40\n\nI'll match you with a DOT-qualified Substance Abuse Professional in the employee's area who can begin the evaluation process. The SAP will determine the recommended course of treatment/education and oversee the return-to-duty process. Ready to proceed?"},
+    ],
+    steps:['AI Intake','Compliance Check','AI Routing','Evaluator Match'],
+    step2: {title:'No Physician Layer — Compliance Verification', subtitle:'Step 2 — Regulatory Compliance Check',
+      desc:'No generalist physician is involved in this workflow. This is a regulatory compliance process, not a clinical triage. The employer needs a DOT-qualified evaluator, not a medical diagnosis. The AI has collected all compliance-relevant details (DOT agency, violation type, substance, jurisdiction). The platform\'s role is fast, accurate matching to a qualified SAP.',
+      actions:['This is an employer-initiated regulatory workflow — no patient exam','AI has collected: DOT agency, violation type, substance, employee location','Compliance requirements verified against 49 CFR Part 40','No clinical judgment needed — purely administrative matching','Platform routes directly to qualified SAP evaluator'],
+      btnText:'Proceed to SAP Matching →'},
+    routing: {
+      specialist:'DOT-Qualified Substance Abuse Professional (SAP)',
+      secondary:['SAMHSA-Certified Treatment Program (if SAP recommends treatment)','Medical Review Officer (MRO) for return-to-duty testing'],
+      rationale:'DOT regulation 49 CFR Part 40 mandates SAP evaluation before any return-to-duty process. SAP must hold required credentials (licensed/certified physician, psychologist, social worker, or counselor with DOT SAP qualification). Matched by: (1) geographic proximity to employee, (2) DOT modal agency expertise, (3) availability for timely initial evaluation. Repeat offenses require heightened treatment recommendations per Part 40.',
+      urgency:'URGENT — Employee cannot return to safety-sensitive duties until complete', urgColor:'#EF4444', urgBg:'#FEF2F2',
+      prep:'Employer must provide: copy of drug/alcohol test result (MRO-verified), company substance abuse policy, DOT agency and employee position info, employee contact information. Employee must bring: valid ID, any relevant prescription documentation.'
+    }
+  }
+];
+
+// ============================================================
+// APP (Vanilla JS — no frameworks needed)
+// ============================================================
+let state = { view:'home', caseId:null, step:0, convoIdx:0, msgs:[], selectedOpt:null };
+
+function $(sel){ return document.querySelector(sel) }
+function h(tag,attrs,...ch){
+  const el=document.createElement(tag);
+  if(attrs) Object.entries(attrs).forEach(([k,v])=>{
+    if(k==='style'&&typeof v==='object') Object.assign(el.style,v);
+    else if(k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(),v);
+    else el.setAttribute(k,v);
+  });
+  ch.flat().forEach(c=>{ if(c!=null) el.append(typeof c==='string'?document.createTextNode(c):c) });
+  return el;
+}
+
+function getCase(){ return CASES.find(c=>c.id===state.caseId) }
+
+function render(){
+  const app=$('#app');
+  app.innerHTML='';
+  app.append(renderHeader());
+  if(state.view==='home') app.append(renderHome());
+  else if(state.view==='demo'){
+    const uc=getCase();
+    app.append(renderSteps(uc));
+    if(state.step===0) app.append(renderChat(uc));
+    else if(state.step===1) app.append(renderGeneralist(uc));
+    else if(state.step===2) app.append(renderRouting(uc));
+    else if(state.step===3) app.append(renderMatch(uc));
+  }
+}
+
+function renderHeader(){
+  const isHome=state.view==='home';
+  const hdr=h('header',{style:{background:'white',borderBottom:'1px solid var(--g2)',padding:'12px 24px',display:'flex',alignItems:'center',justifyContent:'space-between',position:'sticky',top:'0',zIndex:'100',boxShadow:'0 1px 2px rgba(0,0,0,.05)'}},
+    h('div',{style:{display:'flex',alignItems:'center',gap:'12px',cursor:'pointer'},onClick:goHome},
+      h('div',{style:{width:'36px',height:'36px',borderRadius:'10px',background:'var(--b6)',display:'flex',alignItems:'center',justifyContent:'center',color:'white',fontWeight:'800',fontSize:'16px',fontFamily:'var(--fd)'}},'M'),
+      h('span',{style:{fontFamily:'var(--fd)',fontWeight:'700',fontSize:'18px',color:'var(--b9)'}},'MedRoute'),
+      h('span',{style:{fontFamily:'var(--fd)',fontWeight:'300',fontSize:'18px',color:'var(--b4)',marginLeft:'-4px'}},'AI')
+    )
+  );
+  if(!isHome) hdr.append(h('button',{style:{padding:'8px 16px',borderRadius:'8px',border:'1px solid var(--g2)',background:'white',fontSize:'13px',color:'var(--g5)',fontFamily:'var(--fb)'},onClick:goHome},'← Back to Use Cases'));
+  return hdr;
+}
+
+function renderHome(){
+  const wrap=h('div',{style:{maxWidth:'1100px',margin:'0 auto',padding:'40px 24px'}},
+    h('div',{style:{textAlign:'center',marginBottom:'48px'}},
+      h('h1',{style:{fontSize:'36px',fontWeight:'800',color:'var(--b9)',marginBottom:'12px',fontFamily:'var(--fd)'}},'AI-Powered Healthcare Access'),
+      h('p',{style:{fontSize:'17px',color:'var(--g5)',maxWidth:'600px',margin:'0 auto',lineHeight:'1.6'}},'Select a use case to experience the full patient journey — from AI triage through specialist match.'),
+      h('div',{style:{display:'inline-flex',gap:'8px',marginTop:'20px',padding:'8px 16px',background:'var(--b0)',borderRadius:'20px',fontSize:'13px',color:'var(--b6)'}},'✨ Interactive scripted demos — click through each conversation naturally')
+    ),
+    h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))',gap:'20px'}},
+      ...CASES.map(uc=>{
+        const card=h('div',{style:{background:'white',borderRadius:'var(--rl)',padding:'28px',cursor:'pointer',border:'1px solid var(--g2)',boxShadow:'0 1px 2px rgba(0,0,0,.05)',transition:'all .25s',position:'relative',overflow:'hidden'},onClick:()=>selectCase(uc.id)},
+          h('div',{style:{position:'absolute',top:'0',left:'0',right:'0',height:'4px',background:uc.grad}}),
+          h('div',{style:{fontSize:'32px',marginBottom:'12px'}},uc.icon),
+          h('div',{style:{fontSize:'11px',fontWeight:'600',color:uc.color,textTransform:'uppercase',letterSpacing:'.5px',marginBottom:'8px',fontFamily:'var(--fd)'}},uc.cat),
+          h('h3',{style:{fontSize:'17px',fontWeight:'700',color:'var(--g9)',marginBottom:'6px',fontFamily:'var(--fd)',lineHeight:'1.3'}},uc.title),
+          h('p',{style:{fontSize:'13px',color:'var(--g5)',lineHeight:'1.5'}},uc.sub),
+          h('div',{style:{marginTop:'16px',fontSize:'13px',fontWeight:'600',color:uc.color}},'Start Demo →')
+        );
+        card.onmouseenter=()=>{card.style.boxShadow='0 20px 25px -5px rgba(0,0,0,.08)';card.style.transform='translateY(-4px)'};
+        card.onmouseleave=()=>{card.style.boxShadow='0 1px 2px rgba(0,0,0,.05)';card.style.transform='none'};
+        return card;
+      })
+    )
+  );
+  return wrap;
+}
+
+function renderSteps(uc){
+  const steps=uc.steps||['AI Triage','Generalist Review','AI Routing','Specialist Match'];
+  return h('div',{style:{display:'flex',alignItems:'center',gap:'4px',padding:'16px 24px',background:'var(--g0)',borderBottom:'1px solid var(--g1)',flexWrap:'wrap'}},
+    ...steps.flatMap((s,i)=>{
+      const els=[];
+      if(i>0) els.push(h('div',{style:{width:'24px',height:'1px',background:i<=state.step?uc.color:'var(--g3)'}}));
+      els.push(h('div',{style:{display:'flex',alignItems:'center',gap:'6px',padding:'4px 12px',borderRadius:'20px',fontSize:'12px',fontWeight:'600',fontFamily:'var(--fd)',background:i===state.step?uc.color:i<state.step?uc.color+'20':'transparent',color:i===state.step?'white':i<state.step?uc.color:'var(--g4)',transition:'all .3s'}},
+        h('span',{style:{width:'18px',height:'18px',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'10px',fontWeight:'700',background:i<=state.step?(i===state.step?'rgba(255,255,255,.25)':uc.color+'30'):'var(--g2)',color:i<=state.step?(i===state.step?'white':uc.color):'var(--g4)'}},i<state.step?'✓':String(i+1)),
+        s
+      ));
+      return els;
+    })
+  );
+}
+
+function renderChat(uc){
+  const convo=uc.convo;
+  const wrap=h('div',{style:{display:'flex',flexDirection:'column',height:'calc(100vh - 110px)'}});
+  const chatArea=h('div',{style:{flex:'1',overflow:'auto',padding:'20px 24px',background:'var(--g0)'}});
+
+  // Render existing messages
+  state.msgs.forEach(m=>{
+    chatArea.append(renderMsg(m.role,m.text,uc));
+  });
+
+  // Determine what's next in the conversation
+  const nextItem=convo[state.convoIdx];
+  if(nextItem && nextItem.r==='ai' && !state.msgs.find(m=>m.idx===state.convoIdx)){
+    // Auto-show AI message after a short delay
+    setTimeout(()=>{
+      state.msgs.push({role:'ai',text:nextItem.t,idx:state.convoIdx});
+      state.convoIdx++;
+      render();
+      // scroll to bottom
+      setTimeout(()=>{const ca=$('#chatArea');if(ca)ca.scrollTop=ca.scrollHeight},100);
+    },800);
+    // Show typing indicator
+    chatArea.append(renderTyping());
+  }
+
+  chatArea.id='chatArea';
+
+  // Bottom bar
+  const bottom=h('div',{style:{padding:'16px 24px',background:'white',borderTop:'1px solid var(--g2)'}});
+
+  // If next item is user options
+  const userItem=convo[state.convoIdx];
+  if(userItem && userItem.r==='user'){
+    const optWrap=h('div',{style:{display:'flex',flexDirection:'column',gap:'8px'}});
+    userItem.opts.forEach((opt,i)=>{
+      optWrap.append(h('button',{style:{padding:'12px 16px',borderRadius:'10px',border:'1px solid var(--b2)',background:'white',textAlign:'left',fontSize:'14px',color:'var(--g7)',lineHeight:'1.4',fontFamily:'var(--fb)'},onClick:()=>{
+        state.msgs.push({role:'user',text:opt,idx:state.convoIdx});
+        state.convoIdx++;
+        render();
+        setTimeout(()=>{const ca=$('#chatArea');if(ca)ca.scrollTop=ca.scrollHeight},100);
+      }},opt));
+    });
+    bottom.append(optWrap);
+  }
+
+  // If conversation is complete, show proceed button
+  if(state.convoIdx>=convo.length){
+    bottom.append(h('button',{style:{width:'100%',padding:'14px',borderRadius:'12px',border:'none',background:uc.grad,color:'white',fontWeight:'700',fontSize:'15px',fontFamily:'var(--fd)',boxShadow:'0 4px 6px rgba(0,0,0,.1)'},onClick:()=>{state.step=1;render()}},
+      uc.id==='fmla'?'✓ Intake Complete — Route to Certifying Provider':
+      uc.id==='sap'?'✓ Intake Complete — Match to SAP Evaluator':
+      '✓ Triage Complete — Send to '+((uc.steps&&uc.steps[1])||'Generalist Review')));
+  }
+
+  wrap.append(chatArea,bottom);
+  return wrap;
+}
+
+function renderMsg(role,text,uc){
+  const isAI=role==='ai';
+  const row=h('div',{class:'fi',style:{display:'flex',gap:'10px',marginBottom:'16px',justifyContent:isAI?'flex-start':'flex-end'}});
+  if(isAI) row.append(h('div',{style:{width:'32px',height:'32px',borderRadius:'10px',background:'var(--b1)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'14px',flexShrink:'0'}},'🤖'));
+  
+  // Parse **bold** in text
+  const bubble=h('div',{style:{padding:'12px 16px',maxWidth:'75%',fontSize:'14px',lineHeight:'1.6',borderRadius:isAI?'4px 14px 14px 14px':'14px 4px 14px 14px',background:isAI?'white':'var(--b6)',color:isAI?'var(--g8)':'white',border:isAI?'1px solid var(--g2)':'none',boxShadow:'0 1px 2px rgba(0,0,0,.05)',whiteSpace:'pre-wrap'}});
+  
+  // Simple bold parsing
+  const parts=text.split(/(\*\*[^*]+\*\*)/g);
+  parts.forEach(p=>{
+    if(p.startsWith('**')&&p.endsWith('**')){
+      bubble.append(h('strong',null,p.slice(2,-2)));
+    } else {
+      bubble.append(document.createTextNode(p));
+    }
+  });
+  
+  row.append(bubble);
+  if(!isAI) row.append(h('div',{style:{width:'32px',height:'32px',borderRadius:'10px',background:'var(--b6)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'12px',flexShrink:'0',color:'white',fontWeight:'700',fontFamily:'var(--fd)'}},'You'));
+  return row;
+}
+
+function renderTyping(){
+  return h('div',{style:{display:'flex',gap:'10px',marginBottom:'16px'}},
+    h('div',{style:{width:'32px',height:'32px',borderRadius:'10px',background:'var(--b1)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'14px',flexShrink:'0'}},'🤖'),
+    h('div',{style:{padding:'12px 16px',borderRadius:'4px 14px 14px 14px',background:'var(--g1)'}},
+      h('span',{class:'td'}),h('span',{class:'td'}),h('span',{class:'td'})
+    )
+  );
+}
+
+function renderGeneralist(uc){
+  const s2=uc.step2||{title:'Physician Review',subtitle:'Step 2',desc:'Physician reviews AI summary.',actions:['Reviews AI summary'],btnText:'Proceed →'};
+  const userMsgCount=state.msgs.filter(m=>m.role==='user').length;
+  const isNonClinical=uc.id==='fmla'||uc.id==='sap';
+  const iconBg=isNonClinical?'#FFFBEB':'#ECFDF5';
+  const iconBorder=isNonClinical?'#FDE68A':'#A7F3D0';
+  const iconColor=isNonClinical?'var(--orange)':'var(--green)';
+  const iconLabel=isNonClinical?'⚡ Administrative Step':'👨‍⚕️ Physician Actions';
+  const wrap=h('div',{class:'fi',style:{maxWidth:'700px',margin:'40px auto',padding:'0 24px'}},
+    h('div',{style:{background:'white',borderRadius:'var(--rx)',border:'1px solid var(--g2)',overflow:'hidden',boxShadow:'0 10px 15px rgba(0,0,0,.08)'}},
+      h('div',{style:{padding:'24px 28px',background:'var(--b9)',color:'white'}},
+        h('div',{style:{fontSize:'12px',fontWeight:'600',opacity:'.7',marginBottom:'4px',fontFamily:'var(--fd)',textTransform:'uppercase',letterSpacing:'.5px'}},s2.subtitle),
+        h('h2',{style:{fontSize:'20px',fontWeight:'700',fontFamily:'var(--fd)'}},s2.title)
+      ),
+      h('div',{style:{padding:'24px 28px'}},
+        h('div',{style:{background:'var(--b0)',borderRadius:'12px',padding:'16px 20px',marginBottom:'20px',border:'1px solid var(--b2)'}},
+          h('div',{style:{fontSize:'12px',fontWeight:'700',color:'var(--b6)',marginBottom:'8px',fontFamily:'var(--fd)',textTransform:'uppercase'}},'📋 AI-Collected Information'),
+          h('p',{style:{fontSize:'13px',color:'var(--g7)',lineHeight:'1.6'}},s2.desc)
+        ),
+        h('div',{style:{background:iconBg,borderRadius:'12px',padding:'16px 20px',marginBottom:'20px',border:'1px solid '+iconBorder}},
+          h('div',{style:{fontSize:'12px',fontWeight:'700',color:iconColor,marginBottom:'8px',fontFamily:'var(--fd)',textTransform:'uppercase'}},iconLabel),
+          h('ul',{style:{fontSize:'13px',color:'var(--g7)',lineHeight:'1.8',paddingLeft:'18px'}},
+            ...s2.actions.map(a=>h('li',null,a))
+          )
+        ),
+        h('button',{style:{width:'100%',padding:'14px',borderRadius:'12px',border:'none',background:uc.grad,color:'white',fontWeight:'700',fontSize:'15px',fontFamily:'var(--fd)',boxShadow:'0 4px 6px rgba(0,0,0,.1)'},onClick:()=>{state.step=2;render()}},s2.btnText)
+      )
+    )
+  );
+  return wrap;
+}
+
+function renderRouting(uc){
+  const phases=['Analyzing clinical data...','Matching specialist criteria...','Checking network availability...','Specialist matched ✓'];
+  const wrap=h('div',{class:'fi',style:{display:'flex',alignItems:'center',justifyContent:'center',height:'calc(100vh - 110px)'}},
+    h('div',{style:{textAlign:'center',maxWidth:'400px'},id:'routingInner'},
+      h('div',{style:{width:'64px',height:'64px',borderRadius:'20px',background:uc.grad,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 24px',fontSize:'28px',animation:'spin 2s linear infinite'},id:'routeIcon'},'⚡'),
+      h('h2',{style:{fontSize:'22px',fontWeight:'700',color:'var(--g9)',marginBottom:'16px',fontFamily:'var(--fd)'}},'AI Routing Engine'),
+      ...phases.map((p,i)=>h('div',{style:{padding:'8px 0',fontSize:'14px',fontWeight:'400',color:'var(--g3)',transition:'all .3s'},id:'phase'+i},'○ '+p))
+    )
+  );
+
+  // Animate phases
+  setTimeout(()=>{
+    let i=0;
+    const iv=setInterval(()=>{
+      const el=$('#phase'+i);
+      if(el){
+        el.style.fontWeight='600';el.style.color='var(--g8)';
+        el.textContent=(i<phases.length-1?'⏳ ':'✓ ')+phases[i];
+        if(i>0){const prev=$('#phase'+(i-1));if(prev){prev.textContent='✓ '+phases[i-1];prev.style.fontWeight='400'}}
+      }
+      i++;
+      if(i>=phases.length){
+        clearInterval(iv);
+        const icon=$('#routeIcon');if(icon){icon.style.animation='none';icon.textContent='✓'}
+        setTimeout(()=>{state.step=3;render()},800);
+      }
+    },1200);
+  },400);
+
+  return wrap;
+}
+
+function renderMatch(uc){
+  const r=uc.routing;
+  return h('div',{class:'fi',style:{maxWidth:'700px',margin:'40px auto',padding:'0 24px 40px'}},
+    h('div',{style:{background:'white',borderRadius:'var(--rx)',border:'1px solid var(--g2)',overflow:'hidden',boxShadow:'0 10px 15px rgba(0,0,0,.08)'}},
+      h('div',{style:{padding:'24px 28px',background:uc.grad,color:'white'}},
+        h('div',{style:{fontSize:'12px',fontWeight:'600',opacity:'.7',marginBottom:'4px',fontFamily:'var(--fd)',textTransform:'uppercase',letterSpacing:'.5px'}},'Step 4 — Specialist Matched'),
+        h('h2',{style:{fontSize:'20px',fontWeight:'700',fontFamily:'var(--fd)'}},r.specialist)
+      ),
+      h('div',{style:{padding:'24px 28px'}},
+        h('div',{style:{display:'inline-flex',padding:'6px 14px',borderRadius:'20px',marginBottom:'20px',fontSize:'12px',fontWeight:'700',fontFamily:'var(--fd)',background:r.urgBg,color:r.urgColor}},'⏱ '+r.urgency),
+        h('div',{style:{marginBottom:'20px'}},
+          h('div',{style:{fontSize:'11px',fontWeight:'700',color:'var(--g4)',marginBottom:'6px',textTransform:'uppercase',letterSpacing:'.5px',fontFamily:'var(--fd)'}},'AI Routing Rationale'),
+          h('p',{style:{fontSize:'14px',color:'var(--g7)',lineHeight:'1.6'}},r.rationale)
+        ),
+        h('div',{style:{marginBottom:'20px'}},
+          h('div',{style:{fontSize:'11px',fontWeight:'700',color:'var(--g4)',marginBottom:'8px',textTransform:'uppercase',letterSpacing:'.5px',fontFamily:'var(--fd)'}},'Additional Referrals if Needed'),
+          ...r.secondary.map(s=>h('div',{style:{padding:'8px 12px',borderRadius:'8px',background:'var(--g0)',marginBottom:'6px',fontSize:'13px',color:'var(--g6)',border:'1px solid var(--g1)'}},'→ '+s))
+        ),
+        h('div',{style:{background:'#FFFBEB',borderRadius:'12px',padding:'14px 18px',border:'1px solid #FDE68A'}},
+          h('div',{style:{fontSize:'11px',fontWeight:'700',color:'var(--orange)',marginBottom:'6px',textTransform:'uppercase',letterSpacing:'.5px',fontFamily:'var(--fd)'}},'📦 Pre-Visit Preparation'),
+          h('p',{style:{fontSize:'13px',color:'var(--g7)',lineHeight:'1.5'}},r.prep)
+        ),
+        h('button',{style:{width:'100%',marginTop:'20px',padding:'14px',borderRadius:'12px',border:'2px solid var(--g2)',background:'white',color:'var(--g6)',fontWeight:'700',fontSize:'14px',fontFamily:'var(--fd)'},onClick:goHome},'← Try Another Use Case')
+      )
+    )
+  );
+}
+
+function goHome(){ state={view:'home',caseId:null,step:0,convoIdx:0,msgs:[],selectedOpt:null}; render(); window.scrollTo(0,0); }
+function selectCase(id){ state={view:'demo',caseId:id,step:0,convoIdx:0,msgs:[],selectedOpt:null}; render(); }
+
+// Boot
+render();
+</script>
+</body>
+</html>
